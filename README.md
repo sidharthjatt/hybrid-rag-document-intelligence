@@ -32,7 +32,7 @@ graph LR
 | Sparse embeddings | BM25 through fastembed |
 | LLM | gpt-oss-120b on Groq |
 | Evaluation | RAGAS |
-| Deployment | Docker Compose |
+| Deployment | Docker Compose, with a Streamlit demo |
 
 ## Run it
 
@@ -45,9 +45,20 @@ docker compose up --build
 
 Open http://localhost:8000, upload a PDF and ask a question.
 
+The Streamlit demo runs without Docker or a database server:
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
 ## Evaluation
 
-The sample document is the paper *Attention Is All You Need*. Twenty questions with known answers are scored with RAGAS on faithfulness, answer relevancy, context precision and context recall. Five more questions that the paper does not answer test whether the system refuses.
+The sample document is the paper *Attention Is All You Need*. There are three checks:
+
+- **Refusal:** five questions that the paper does not answer must be refused.
+- **Retrieval:** for twenty questions with known answers, hit rate at 5 is how often a chunk holding the evidence is retrieved, and mean reciprocal rank is how high it is placed.
+- **Answers:** RAGAS scores the same twenty for faithfulness, answer relevancy and context recall. The judge, Qwen 3.8 27B, is a different model from the one that writes the answers.
 
 ```bash
 pip install -r requirements-eval.txt
@@ -56,21 +67,13 @@ python eval.py --fresh
 
 The evaluation uses an in-memory database, so it does not need Docker. If a rate limit stops it, run `python eval.py` to continue.
 
-| Metric | Score |
-|---|---|
-| Faithfulness | 1.0 |
-| Answer relevancy | 0.91 |
-| Context precision | 0.83 |
-| Context recall | 1.0 |
-
-These are averages over the 10 of 20 questions scored so far; the Groq daily request limit was reached before the rest could be scored. All 5 of the 5 unanswerable questions were refused.
-
 ## Files
 
 | File | Purpose |
 |---|---|
 | `rag.py` | PDF reading, chunking, indexing, search and answering |
 | `api.py` | Upload and question endpoints |
+| `app.py` | Streamlit page for the demo |
 | `eval.py` | Evaluation questions and scoring |
 | `static/index.html` | Chat page |
 
@@ -78,4 +81,5 @@ These are averages over the 10 of 20 questions scored so far; the Groq daily req
 
 - Scanned PDFs are not supported because there is no OCR.
 - Each question is answered on its own; there is no chat memory.
-- The judge in the evaluation is the same LLM that writes the answers, so the scores may be generous.
+- The evaluation covers one paper, so the scores say little about other kinds of document.
+- The Streamlit demo keeps documents in memory for one session and allows ten questions per visit.

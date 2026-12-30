@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
+from groq import RateLimitError
 from pydantic import BaseModel
 from pypdf.errors import PyPdfError
 from qdrant_client import QdrantClient
@@ -54,7 +55,10 @@ def ask(body: Question):
     if not client.collection_exists(COLLECTION):
         raise HTTPException(400, "Upload a PDF first.")
 
-    result = answer_question(client, question)
+    try:
+        result = answer_question(client, question)
+    except RateLimitError:
+        raise HTTPException(429, "The LLM rate limit was reached. Try again later.")
     result.pop("contexts")
     return result
 

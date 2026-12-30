@@ -2,6 +2,7 @@
 
 import os
 import re
+import unicodedata
 import uuid
 
 from dotenv import load_dotenv
@@ -27,7 +28,9 @@ def load_pdf(path):
     """Return a list of (page_number, text), skipping pages with no text."""
     pages = []
     for number, page in enumerate(PdfReader(path).pages, start=1):
-        text = re.sub(r"\s+", " ", page.extract_text() or "").strip()
+        # NFKC turns PDF ligatures back into plain letters, so "first" is searchable.
+        text = unicodedata.normalize("NFKC", page.extract_text() or "")
+        text = re.sub(r"\s+", " ", text).strip()
         if text:
             pages.append((number, text))
     return pages
@@ -71,7 +74,7 @@ def index_pdf(client, path, source):
         return 0
 
     texts = [chunk["text"] for chunk in chunks]
-    dense = [vector.tolist() for vector in dense_model.embed(texts)]
+    dense = [vector.tolist() for vector in dense_model.embed(texts, batch_size=16)]
     sparse = [to_sparse(vector) for vector in sparse_model.embed(texts)]
 
     if not client.collection_exists(COLLECTION):
@@ -127,20 +130,18 @@ def search(client, question, top_k=5):
 
 
 def generate(question, context):
-    prompt = f"""Answer the question using only the context below.
+    rules = f"""Answer the question using only the context you are given.
 
-Rules:
 - Use only facts stated in the context. Do not add outside knowledge.
-- Answer in 1 to 4 clear sentences, in the language of the question.
-- If the context does not contain the answer, reply with exactly: {NOT_FOUND}
-
-Context:
-{context}
-
-Question: {question}"""
+- Answer in 1 to 4 clear sentences.
+- Reply in English. Only if the question itself is in another language, reply in that language.
+- If the context does not contain the answer, reply with exactly: {NOT_FOUND}"""
     response = llm.chat.completions.create(
         model=LLM_MODEL,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[
+            {"role": "system", "content": rules},
+            {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {question}"},
+        ],
         temperature=0,
     )
     return response.choices[0].message.content.strip()

@@ -144,7 +144,7 @@ async function loadEvalStats() {
       return;
     }
 
-    el.textContent = `Sample paper, ${data.questions_scored} questions: Faithfulness ${data.faithfulness} | Relevancy ${data.answer_relevancy} | Precision ${data.context_precision} | Recall ${data.context_recall}`;
+    el.textContent = `Sample paper, ${data.questions_scored} questions: Faithfulness ${data.faithfulness} | Relevancy ${data.answer_relevancy} | Recall ${data.context_recall} | Hit rate@5 ${data.hit_rate_at_5}`;
   } catch (err) {
     // The scores are optional; the page works without them.
   }
