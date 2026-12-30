@@ -1,0 +1,9 @@
+{
+  "questions_scored": 10,
+  "questions_total": 20,
+  "faithfulness": 1.0,
+  "answer_relevancy": 0.91,
+  "context_precision": 0.83,
+  "context_recall": 1.0,
+  "unanswerable_refused": "5/5"
+}
