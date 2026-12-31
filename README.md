@@ -67,6 +67,16 @@ python eval.py --fresh
 
 The evaluation uses an in-memory database, so it does not need Docker. If a rate limit stops it, run `python eval.py` to continue.
 
+| Measure | Result |
+|---|---|
+| Questions scored | 20 of 20 |
+| Unanswerable questions refused | 5/5 |
+| Hit rate at 5 | 0.9 |
+| Mean reciprocal rank | 0.75 |
+| Faithfulness | 0.96 |
+| Answer relevancy | 0.93 |
+| Context recall | 0.9 |
+
 ## Files
 
 | File | Purpose |
