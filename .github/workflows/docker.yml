@@ -1,0 +1,32 @@
+name: Docker
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      # Uploading a PDF does not call Groq, so a dummy key is enough.
+      - name: Create .env
+        run: echo "GROQ_API_KEY=dummy" > .env
+
+      - name: Start the containers
+        run: docker compose up --build -d
+
+      - name: Wait for /health
+        run: curl -fsS --retry 60 --retry-delay 3 --retry-all-errors http://localhost:8000/health
+
+      - name: Upload the sample paper
+        run: |
+          curl -fsS -F "file=@data/attention-is-all-you-need.pdf" http://localhost:8000/upload | tee response.json
+          jq -e '.chunks == 61' response.json
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs

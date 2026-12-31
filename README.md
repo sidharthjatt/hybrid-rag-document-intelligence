@@ -2,6 +2,8 @@
 
 Upload PDF documents and ask questions about them. Answers are written only from the uploaded text and list the file and pages they were drawn from. When the documents do not contain the answer, the system says so.
 
+**Live demo:** https://hybrid-rag-document-intelligence.streamlit.app
+
 ## How it works
 
 ```mermaid
@@ -36,21 +38,26 @@ graph LR
 
 ## Run it
 
-Get an API key from [console.groq.com](https://console.groq.com), then:
+Get an API key from [console.groq.com](https://console.groq.com) and add it to a new `.env` file:
 
 ```bash
 cp .env.example .env        # add your key to this file
-docker compose up --build
 ```
 
-Open http://localhost:8000, upload a PDF and ask a question.
-
-The Streamlit demo runs without Docker or a database server:
+**Streamlit.** Runs without Docker or a database server:
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
+
+**Docker Compose.** Runs the API, the chat page and a Qdrant server:
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:8000, upload a PDF and ask a question.
 
 ## Evaluation
 
